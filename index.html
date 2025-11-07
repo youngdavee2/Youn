@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="David Alaga: Fullstack Web Developer, Founder & CEO of uCart and codeLearn, Mechatronics Engineering student at UNN. Based in Lagos, Ibeju Lekki.">
+    <meta property="og:title" content="David Alaga | Fullstack Architect">
+    <meta property="og:description" content="Innovative Fullstack Architect blending Mechatronics precision with digital solutions. Founder of uCart and codeLearn.">
+    <meta property="og:image" content="./logo.jpg"> <!-- Replace with your logo URL or path -->
+    <meta property="og:url" content="https://yourdomain.com"> <!-- Replace with your site URL -->
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="David Alaga | Fullstack Architect">
+    <meta name="twitter:description" content="Innovative Fullstack Architect blending Mechatronics precision with digital solutions. Founder of uCart and codeLearn.">
+    <meta name="twitter:image" content="./logo.jpg">
+    <link rel="shortcut icon" href="./logo.jpg" type="image/x-icon">
+    <title>David Alaga | Mechatronic Fullstack Architect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050505; /* Deep Black/Dark theme */
+            color: #e5e7eb;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        /* Custom Colors & Utilities */
+        .color-primary { color: #5eead4; } /* Teal/Cyan accent */
+        .bg-primary { background-color: #5eead4; }
+        .border-glow { border-color: rgba(94, 234, 212, 0.4); }
+
+        /* --- KEYFRAMES --- */
+
+        /* Animation Keyframes for Nexus Globe */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(94, 234, 212, 0.5), 0 0 20px rgba(94, 234, 212, 0.2); }
+            50% { box-shadow: 0 0 15px rgba(94, 234, 212, 0.8), 0 0 30px rgba(94, 234, 212, 0.4); }
+        }
+        /* Animation Keyframes for Hero Intro */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* NEW: Glitch Effect */
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+        .glitch:hover {
+            animation: glitch 0.3s infinite;
+        }
+        /* NEW: Animation Keyframes for subtle footer text flicker */
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                text-shadow: 0 0 4px #5eead4, 0 0 10px #5eead4;
+                opacity: 1;
+            }
+            20%, 24%, 55% {
+                text-shadow: none;
+                opacity: 0.8;
+            }
+        }
+        .flicker-text {
+            animation: flicker 4s infinite alternate;
+        }
+
+        /* 3D Hero Section Styling */
+        #heroCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 10;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 20;
+            pointer-events: none; /* Let the mouse events pass to the JS handler */
+        }
+        .text-shadow-heavy {
+            text-shadow: 0 0 5px #000, 0 0 10px rgba(0,0,0,0.8);
+        }
+
+        /* Section Specific Styles */
+        .skill-card {
+            transition: all 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+            opacity: 0;
+            transform: scale(0.8) translateY(50px);
+            background-color: #0f172a;
+        }
+        .skill-card.is-visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+        .project-card {
+            transition: transform 0.3s ease-out;
+            transform-style: preserve-3d;
+            background-color: #1e293b;
+        }
+        .project-card:hover {
+            transform: perspective(1000px) rotateY(3deg) scale(1.02);
+            box-shadow: 0 20px 50px rgba(94, 234, 212, 0.1);
+        }
+        .nav-link:hover {
+             color: #5eead4;
+             transform: translateY(-2px);
+             transition: all 0.3s;
+        }
+
+        /* NEW: Contact Form and Button Animations */
+        .input-field {
+            transition: all 0.3s ease-in-out;
+        }
+        .input-field:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.5); /* Stronger glow ring */
+            border-color: #5eead4;
+        }
+
+        .contact-button {
+            transition: all 0.2s ease-out;
+        }
+        .contact-button:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 30px rgba(94, 234, 212, 0.4); /* Intense glow on hover */
+        }
+        .contact-button:active {
+            transform: scale(0.95); /* Compress on click */
+            box-shadow: none;
+        }
+
+        /* NEW: Timeline Styles */
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            background-color: #5eead4;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -1px;
+            opacity: 0.3;
+        }
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+        }
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            right: -8px;
+            background-color: #5eead4;
+            border: 2px solid #050505;
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .timeline-item:nth-child(odd) {
+            left: 0;
+        }
+        .timeline-item:nth-child(even) {
+            left: 50%;
+        }
+        .timeline-item:nth-child(even)::after {
+            left: -8px;
+        }
+        .timeline-content {
+            padding: 20px 30px;
+            background-color: #0f172a;
+            position: relative;
+            border-radius: 6px;
+            box-shadow: 0 0 10px rgba(94, 234, 212, 0.2);
+        }
+
+        /* NEW: Custom Cursor */
+        body {
+            cursor: none;
+        }
+        .custom-cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #5eead4;
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            transition: all 0.1s ease;
+            z-index: 9999;
+            mix-blend-mode: difference;
+        }
+        .custom-cursor.expand {
+            width: 40px;
+            height: 40px;
+            border-width: 1px;
+            opacity: 0.5;
+        }
+
+        /* Parallax */
+        .parallax {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Custom Cursor -->
+    <div class="custom-cursor"></div>
+
+    <header class="sticky top-0 z-50 bg-[#050505]/90 backdrop-blur-md shadow-2xl shadow-cyan-900/10">
+        <nav class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#nexus" class="text-3xl font-extrabold color-primary tracking-wider transition hover:scale-105 glitch">DA.</a>
+            <div class="space-x-8 hidden md:flex text-gray-300 font-medium">
+                <a href="#about" class="nav-link">Blueprint</a>
+                <a href="#skills" class="nav-link">Velocity</a>
+                <a href="#projects" class="nav-link">Innovation</a>
+                <a href="#contact" class="nav-link">Connect</a>
+            </div>
+        </nav>
+    </header>
+
+    <section id="nexus" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <canvas id="heroCanvas"></canvas>
+
+        <div class="hero-content text-center px-4 pt-20 max-w-4xl mx-auto pointer-events-none">
+            <h1 class="text-6xl sm:text-8xl lg:text-9xl font-black mb-4 leading-tight text-white tracking-tighter text-shadow-heavy" style="animation: fadeIn 1s ease-out;">
+                DAVID ALAGA
+            </h1>
+            <p class="text-3xl md:text-5xl color-primary font-light mb-6 tracking-wide text-shadow-heavy" style="animation: fadeIn 1.5s ease-out;">
+                Fullstack Architect of Innovation
+            </p>
+            <div class="mt-12 space-y-4 sm:space-y-0 sm:space-x-8 pointer-events-auto">
+                <a href="#projects" class="inline-block px-8 py-3 bg-primary text-[#050505] font-bold rounded-full shadow-lg transition duration-300 transform hover:scale-105 hover:shadow-cyan-400/50 glitch">
+                    See Ventures
+                </a>
+                <a href="#contact" class="inline-block px-8 py-3 border-2 border-primary text-primary font-bold rounded-full transition duration-300 transform hover:scale-105 hover:bg-primary/10 glitch">
+                    System Inquiry
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="py-32 md:py-48 max-w-7xl mx-auto px-6 relative overflow-hidden parallax" style="background-image: url('https://via.placeholder.com/1920x1080?text=Futuristic+Background');">
+        <div class="text-center mb-20">
+            <h2 class="text-5xl font-extrabold mb-4 text-white">01. The Architect's Blueprint</h2>
+            <p class="text-xl color-primary font-light">Where Mechatronics Precision Meets Digital Velocity</p>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-12 items-start">
+            <div class="lg:col-span-2 space-y-8 text-xl text-gray-400 leading-relaxed transition duration-700 ease-out" data-animate="slide-up">
+                <p>
+                    I am <b>David Alaga</b>, a Fullstack Developer (React/Express/Firebase) uniquely grounded in the principles of <b>Mechatronics Engineering</b> from UNN. This background is not just a footnote—it's my methodology. I approach every project with an engineer's eye for <b>system integrity, optimal efficiency, and precise execution</b>.
+                </p>
+                <p>
+                    My professional journey, based in <b>Lagos, Ibeju Lekki</b>, is defined by building and leading. As the <b>Founder and CEO of uCart and codeLearn</b>, I don't just write code; I design entire operational systems that scale and deliver tangible value, turning complex problems into elegant digital solutions.
+                </p>
+                <p class="border-l-4 border-primary pl-4 text-gray-300 italic">
+                    "Code is the final layer of a well-engineered system. The true challenge is the blueprint."
+                </p>
+            </div>
+            <div class="p-8 rounded-2xl shadow-2xl bg-gray-900/50 border border-gray-800 transition duration-700 ease-out" data-animate="slide-right">
+                <h3 class="text-2xl font-bold mb-4 text-primary">Key Credentials</h3>
+                <ul class="space-y-3 text-lg">
+                    <li class="flex items-center"><span class="color-primary mr-3">&#x1f471;</span> <b>Role:</b> Fullstack Web Developer</li>
+                    <li class="flex items-center"><span class="color-primary mr-3">&#x1f393;</span> <b>Education:</b> Mechatronics Engineering (UNN)</li>
+                    <li class="flex items-center"><span class="color-primary mr-3">&#x1f3e0;</span> <b>Location:</b> Lagos, Ibeju Lekki</li>
+                    <li class="flex items-center"><span class="color-primary mr-3">&#x1f4c8;</span> <b>Leadership:</b> Founder/CEO of uCart & codeLearn</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- NEW: Timeline -->
+        <div class="timeline mt-20">
+            <div class="timeline-item" data-animate="fade-in">
+                <div class="timeline-content">
+                    <h4 class="text-xl font-bold color-primary">Mechatronics Engineering at UNN</h4>
+                    <p class="text-gray-400">Ongoing - Building foundational engineering skills</p>
+                </div>
+            </div>
+            <div class="timeline-item" data-animate="fade-in">
+                <div class="timeline-content">
+                    <h4 class="text-xl font-bold color-primary">Founder & CEO, uCart</h4>
+                    <p class="text-gray-400">Current - Leading university e-commerce platform</p>
+                </div>
+            </div>
+            <div class="timeline-item" data-animate="fade-in">
+                <div class="timeline-content">
+                    <h4 class="text-xl font-bold color-primary">Founder & CEO, codeLearn</h4>
+                    <p class="text-gray-400">Current - Revolutionizing coding education</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills" class="py-32 bg-[#0a0a0a]">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20">
+                <h2 class="text-5xl font-extrabold mb-4 text-white">02. Tech Velocity</h2>
+                <p class="text-xl color-primary font-light">My Production Stack for High-Performance Systems</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-8">
+                <div class="skill-card p-6 text-center rounded-2xl border border-gray-700 hover:border-primary/50 transition duration-300 glitch" style="transition-delay: 0.1s;">
+                    <p class="text-5xl mb-3 text-orange-500 relative"><span class="absolute inset-0 opacity-20 animate-[pulse-glow_2s_infinite]"></span>&lt;/&gt;</p>
+                    <h4 class="font-bold text-white mt-4">HTML5</h4>
+                </div>
+                <div class="skill-card p-6 text-center rounded-2xl border border-gray-700 hover:border-primary/50 transition duration-300 glitch" style="transition-delay: 0.2s;">
+                    <p class="text-5xl mb-3 text-blue-500 relative"><span class="absolute inset-0 opacity-20 animate-[pulse-glow_2s_infinite]"></span>#</p>
+                    <h4 class="font-bold text-white mt-4">CSS3</h4>
+                </div>
+                <div class="skill-card p-6 text-center rounded-2xl border border-gray-700 hover:border-primary/50 transition duration-300 glitch" style="transition-delay: 0.3s;">
+                    <p class="text-5xl mb-3 text-yellow-400 relative"><span class="absolute inset-0 opacity-20 animate-[pulse-glow_2s_infinite]"></span>JS</p>
+                    <h4 class="font-bold text-white mt-4">JavaScript</h4>
+                </div>
+                <div class="skill-card p-6 text-center rounded-2xl border border-gray-700 hover:border-primary/50 transition duration-300 glitch" style="transition-delay: 0.4s;">
+                    <p class="text-5xl mb-3 text-cyan-400 relative"><span class="absolute inset-0 opacity-20 animate-[pulse-glow_2s_infinite]"></span>⚛</p>
+                    <h4 class="font-bold text-white mt-4">React.js</h4>
+                </div>
+                <div class="skill-card p-6 text-center rounded-2xl border border-gray-700 hover:border-primary/50 transition duration-300 glitch" style="transition-delay: 0.5s;">
+                    <p class="text-5xl mb-3 text-sky-500 relative"><span class="absolute inset-0 opacity-20 animate-[pulse-glow_2s_infinite]"></span>T</p>
+                    <h4 class="font-bold text-white mt-4">Tailwind</h4>
+                </div>
+                <div class="skill-card p-6 text-center rounded-2xl border border-gray-700 hover:border-primary/50 transition duration-300 glitch" style="transition-delay: 0.6s;">
+                    <p class="text-5xl mb-3 text-amber-500 relative"><span class="absolute inset-0 opacity-20 animate-[pulse-glow_2s_infinite]"></span>🔥</p>
+                    <h4 class="font-bold text-white mt-4">Firebase</h4>
+                </div>
+                <div class="skill-card p-6 text-center rounded-2xl border border-gray-700 hover:border-primary/50 transition duration-300 glitch" style="transition-delay: 0.7s;">
+                    <p class="text-5xl mb-3 text-green-500 relative"><span class="absolute inset-0 opacity-20 animate-[pulse-glow_2s_infinite]"></span>E</p>
+                    <h4 class="font-bold text-white mt-4">Express.js</h4>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="py-32 md:py-48 max-w-7xl mx-auto px-6">
+        <div class="text-center mb-20">
+            <h2 class="text-5xl font-extrabold mb-4 text-white">03. Impact & Innovation</h2>
+            <p class="text-xl color-primary font-light">Building Products, Defining Markets</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-12">
+
+            <div class="project-card p-10 rounded-2xl border border-gray-700 shadow-xl transition duration-500 glitch" data-animate="slide-left">
+                <div class="flex items-center space-x-4 mb-6">
+                    <span class="text-5xl color-primary">&#x1f6d2;</span>
+                    <div>
+                        <h3 class="text-3xl font-extrabold text-white">uCart</h3>
+                        <p class="text-lg font-medium text-yellow-500">Founder & CEO</p>
+                    </div>
+                </div>
+                <p class="text-gray-400 mb-6 leading-relaxed">
+                    <b>Mission:</b> uCart is engineered as the premier e-commerce platform dedicated to <b>university communities</b>. It provides students and institutions with a custom digital nexus to seamlessly **launch, operate, and scale their brands**—blending community retail with robust modern technology.
+                </p>
+                <div class="flex space-x-6 text-lg">
+                    <a href="ibuyunn5.web.app" class="text-primary hover:text-white transition duration-300 pointer-events-auto font-medium">Platform Blueprint &rarr;</a>
+                    <a href="#" class="text-gray-500 hover:text-white transition duration-300 pointer-events-auto">Tech Stack</a>
+                </div>
+            </div>
+
+            <div class="project-card p-10 rounded-2xl border border-gray-700 shadow-xl transition duration-500 glitch" data-animate="slide-right">
+                <div class="flex items-center space-x-4 mb-6">
+                    <span class="text-5xl color-primary">&#x1f4da;</span>
+                    <div>
+                        <h3 class="text-3xl font-extrabold text-white">codeLearn</h3>
+                        <p class="text-lg font-medium text-yellow-500">Founder & CEO</p>
+                    </div>
+                </div>
+                <p class="text-gray-400 mb-6 leading-relaxed">
+                    <b>Mission:</b> To systematically transform aspiring developers into <b>industry-ready Fullstack Architects</b> by applying engineering precision to modern JavaScript education. codeLearn ensures every student masters the foundational structures needed to build **scalable, high-performance systems**.
+                </p>
+                <div class="flex space-x-6 text-lg">
+                    <a href="pro-to-code.web.app" class="text-primary hover:text-white transition duration-300 pointer-events-auto font-medium">View Curriculum &rarr;</a>
+                    <a href="#" class="text-gray-500 hover:text-white transition duration-300 pointer-events-auto">Student Success</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-32 bg-[#0a0a0a] border-t border-gray-900">
+        <div class="max-w-xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-5xl font-extrabold mb-4 text-white">04. Connect</h2>
+                <p class="text-xl color-primary font-light">Initiate System Inquiry</p>
+            </div>
+
+            <form id="contactForm" class="space-y-6">
+                <div>
+                    <input type="text" id="name" placeholder="System Name" class="input-field w-full p-4 rounded-xl bg-gray-900 border border-gray-700 transition duration-300" required>
+                </div>
+                <div>
+                    <input type="email" id="email" placeholder="System Email" class="input-field w-full p-4 rounded-xl bg-gray-900 border border-gray-700 transition duration-300" required>
+                </div>
+                <div>
+                    <textarea id="message" placeholder="Your Proposal / Message" rows="6" class="input-field w-full p-4 rounded-xl bg-gray-900 border border-gray-700 transition duration-300" required></textarea>
+                </div>
+                <div class="text-center pt-4">
+                    <button type="submit" class="contact-button inline-block px-12 py-4 bg-primary text-[#050505] font-bold rounded-full shadow-2xl shadow-cyan-400/30 transition duration-300 pointer-events-auto glitch">
+                        SEND TRANSMISSION
+                    </button>
+                </div>
+            </form>
+            <p id="formSuccess" class="text-center mt-4 text-green-500 hidden">Transmission Sent Successfully!</p>
+        </div>
+    </section>
+
+    <footer class="py-12 border-t border-gray-900 text-center text-sm text-gray-600 bg-[#050505]">
+        <p class="mb-4 text-lg text-primary flicker-text">David Alaga | Fullstack Architect</p>
+        <div class="space-x-4 text-gray-500">
+            <a href="https://github.com/youngdavee2" target="_blank" class="hover:text-primary transition duration-200 glitch">GitHub: youngdavee2</a>
+            <span class="text-gray-700 cursor-default glitch">LinkedIn (Future System)</span>
+        </div>
+        <p class="mt-6">&copy; <span id="currentYear"></span> David Alaga. Engineered for performance.</p>
+    </footer>
+
+    <script>
+        // --- 3D Interactive Wireframe Nexus with Three.js and Particles (Hero Section) ---
+
+        let scene, camera, renderer, geometry, material, mesh, particles, particleMaterial;
+        let mouseX = 0, mouseY = 0;
+        let windowHalfX = window.innerWidth / 2;
+        let windowHalfY = window.innerHeight / 2;
+        const canvas = document.getElementById('heroCanvas');
+
+        function initThreeJS() {
+            // Scene Setup
+            scene = new THREE.Scene();
+
+            // Camera Setup
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            // Renderer Setup
+            renderer = new THREE.WebGLRenderer({
+                canvas: canvas,
+                antialias: true,
+                alpha: true
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            // Create Geometry (Icosahedron for complex structure)
+            geometry = new THREE.IcosahedronGeometry(2, 1);
+
+            // Create Material (LineBasicMaterial for wireframe effect)
+            material = new THREE.LineBasicMaterial({
+                color: 0x5eead4, // Teal/Cyan color
+                linewidth: 2,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            // Create Edges (wireframe structure)
+            const edges = new THREE.EdgesGeometry(geometry);
+            mesh = new THREE.LineSegments(edges, material);
+            scene.add(mesh);
+
+            // NEW: Add Particle System
+            const particleGeometry = new THREE.BufferGeometry();
+            const particleCount = 5000;
+            const posArray = new Float32Array(particleCount * 3);
+            for (let i = 0; i < particleCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 10;
+            }
+            particleGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particleMaterial = new THREE.PointsMaterial({
+                size: 0.005,
+                color: 0x5eead4,
+                transparent: true,
+                opacity: 0.5,
+                blending: THREE.AdditiveBlending
+            });
+            particles = new THREE.Points(particleGeometry, particleMaterial);
+            scene.add(particles);
+
+            document.addEventListener('mousemove', onDocumentMouseMove);
+        }
+
+        function onDocumentMouseMove(event) {
+            mouseX = (event.clientX - windowHalfX) * 0.005;
+            mouseY = (event.clientY - windowHalfY) * 0.005;
+        }
+
+        // Animation Loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Apply smooth mouse interaction
+            mesh.rotation.x += (mouseY * 0.5 - mesh.rotation.x) * 0.1;
+            mesh.rotation.y += (mouseX * 0.5 - mesh.rotation.y) * 0.1;
+
+            // Subtle base rotation
+            mesh.rotation.x += 0.001;
+            mesh.rotation.y += 0.0005;
+            mesh.rotation.z += 0.0007;
+
+            // Particle animation
+            particles.rotation.y += 0.0005;
+
+            renderer.render(scene, camera);
+        }
+
+        // Handle Window Resize
+        function onWindowResize() {
+            windowHalfX = window.innerWidth / 2;
+            windowHalfY = window.innerHeight / 2;
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // --- Intersection Observer for Scroll-Triggered Reveals with GSAP ---
+
+        function setupScrollAnimations() {
+            const elementsToAnimate = document.querySelectorAll('[data-animate]');
+            const skillCards = document.querySelectorAll('.skill-card');
+            const timelineItems = document.querySelectorAll('.timeline-item');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.2 // Trigger when 20% of the element is visible
+            };
+
+            const observerCallback = (entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        // Use GSAP for enhanced animations
+                        if (entry.target.dataset.animate === 'slide-up') {
+                            gsap.fromTo(entry.target, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out" });
+                        } else if (entry.target.dataset.animate === 'slide-right') {
+                            gsap.fromTo(entry.target, { x: 50, opacity: 0 }, { x: 0, opacity: 1, duration: 1, ease: "power3.out" });
+                        } else if (entry.target.dataset.animate === 'slide-left') {
+                            gsap.fromTo(entry.target, { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 1, ease: "power3.out" });
+                        } else if (entry.target.dataset.animate === 'fade-in') {
+                            gsap.fromTo(entry.target, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 1.5, ease: "elastic.out(1,0.3)" });
+                        }
+                        observer.unobserve(entry.target);
+                    }
+                });
+            };
+
+            const observer = new IntersectionObserver(observerCallback, observerOptions);
+
+            // Observe general elements
+            elementsToAnimate.forEach(el => observer.observe(el));
+            // Observe skill cards
+            skillCards.forEach(card => observer.observe(card));
+            // Observe timeline items
+            timelineItems.forEach(item => observer.observe(item));
+        }
+
+        // --- Custom Cursor ---
+        function setupCustomCursor() {
+            const cursor = document.querySelector('.custom-cursor');
+            document.addEventListener('mousemove', e => {
+                gsap.to(cursor, { duration: 0.2, left: e.pageX, top: e.pageY });
+            });
+            document.querySelectorAll('a, button').forEach(el => {
+                el.addEventListener('mouseover', () => cursor.classList.add('expand'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+            });
+        }
+
+        // --- Contact Form Validation and Animation ---
+        function setupContactForm() {
+            const form = document.getElementById('contactForm');
+            const successMsg = document.getElementById('formSuccess');
+
+            form.addEventListener('submit', e => {
+                e.preventDefault();
+                // Simple validation
+                if (form.checkValidity()) {
+                    // Simulate send
+                    gsap.to(form, { opacity: 0, duration: 0.5, onComplete: () => {
+                        form.style.display = 'none';
+                        successMsg.classList.remove('hidden');
+                        gsap.fromTo(successMsg, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out" });
+                    }});
+                } else {
+                    alert('Please fill all fields correctly.');
+                }
+            });
+        }
+
+        // --- Initialization on Load ---
+        window.onload = function() {
+            initThreeJS();
+            animate();
+            setupScrollAnimations();
+            setupCustomCursor();
+            setupContactForm();
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+        }
+
+        window.addEventListener('resize', onWindowResize);
+
+        // --- Simple Smooth Scrolling for Navigation ---
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    const headerHeight = document.querySelector('header').offsetHeight;
+                    gsap.to(window, { scrollTo: { y: targetElement.offsetTop - headerHeight, autoKill: false }, duration: 1, ease: "power3.inOut" });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
